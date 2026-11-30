@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Resultados territoriales del relevamiento de Prácticas Profesionalizantes.">
+  <title>Resultados del relevamiento de PP</title>
+  <link rel="icon" type="image/png" href="../assets/img/logoINET.png">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="css/base.css?v=20260914b">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="brand">
+      <span class="brand-kicker">BID · INET · UNIPE</span>
+      <span class="brand-sep" aria-hidden="true"></span>
+      <span class="brand-name">Resultados del relevamiento de PP</span>
+    </div>
+    <div class="header-actions">
+      <a class="header-btn" href="../">← Volver</a>
+      <button class="header-btn" id="methodBtn" type="button">Metodología</button>
+    </div>
+  </header>
+
+  <main class="dashboard-shell">
+    <aside class="map-panel">
+      <div class="map-title">
+        <span>Cobertura territorial</span>
+        <strong>Escuelas que respondieron el relevamiento</strong>
+      </div>
+      <div class="map-controls">
+        <label>
+          <span>Jurisdicción</span>
+          <select id="jurisdictionFilter">
+            <option value="">Todo el país</option>
+          </select>
+        </label>
+        <button id="clearFilter" class="small-btn" type="button">Limpiar selección</button>
+      </div>
+      <div id="map" class="map" aria-label="Mapa de cobertura jurisdiccional y escuelas respondentes"></div>
+      <div class="map-legend" id="mapLegend"></div>
+    </aside>
+
+    <section class="content-panel">
+      <div id="status" class="status show">Cargando datos locales…</div>
+
+      <div class="page-heading">
+        <div>
+          <span class="section-kicker">Prácticas Profesionalizantes</span>
+          <h1>Resultados del relevamiento</h1>
+        </div>
+        <p id="updatedAt" class="updated-at"></p>
+      </div>
+
+      <section id="metrics" class="metric-grid" aria-label="Indicadores principales"></section>
+
+      <section class="panel-card">
+        <div class="panel-heading split-heading">
+          <div>
+            <span class="section-kicker">Cobertura</span>
+            <h2>Resumen por jurisdicción</h2>
+          </div>
+          <span id="activeTerritory" class="active-filter">Todo el país</span>
+        </div>
+        <div class="table-wrap">
+          <table class="coverage-table">
+            <thead>
+              <tr>
+                <th>Jurisdicción</th>
+                <th>Muestra</th>
+                <th>Respuestas</th>
+                <th>Sin respuesta</th>
+                <th>Cobertura sin ponderar</th>
+                <th>Cobertura ponderada</th>
+                <th>Base ponderada</th>
+              </tr>
+            </thead>
+            <tbody id="coverageBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel-card responses-panel">
+        <div class="panel-heading split-heading">
+          <div>
+            <span class="section-kicker">Respuestas seleccionadas</span>
+            <h2 id="responsesTitle">Distribución de respuestas</h2>
+          </div>
+          <div class="responses-actions">
+            <div class="weight-mode" role="group" aria-label="Tipo de distribución">
+              <span>Distribuciones</span>
+              <button type="button" data-weight-mode="weighted" aria-pressed="true">Ponderadas</button>
+              <button type="button" data-weight-mode="unweighted" aria-pressed="false">Sin ponderar</button>
+            </div>
+            <button id="clearSchool" class="small-btn" type="button" hidden>Quitar escuela seleccionada</button>
+          </div>
+        </div>
+        <p id="responsesContext" class="context-note"></p>
+        <div id="questionGrid" class="question-grid"></div>
+      </section>
+    </section>
+  </main>
+
+  <div class="modal" id="methodModal" role="dialog" aria-modal="true" aria-labelledby="methodTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="methodTitle">Metodología y alcance</h2>
+        <button class="modal-close" id="methodClose" type="button" aria-label="Cerrar">×</button>
+      </div>
+      <div class="modal-body">
+        <h3>Universo y muestra</h3>
+        <p>El universo de referencia está compuesto por 1.750 escuelas. La muestra proyectada contiene 492 escuelas distribuidas por jurisdicción, equivalente al 28,1% del universo.</p>
+        <h3>Cobertura</h3>
+        <p>La cobertura se calcula sobre las 492 posiciones de la muestra. Las 126 posiciones sin respuesta permanecen en el denominador. Cuando responde una escuela de reemplazo, se vincula a la posición muestral correspondiente.</p>
+        <h3>Ponderación</h3>
+        <p>El ponderador de diseño se calcula por escuela dentro de cada jurisdicción y estrato de orientación y gestión. Tierra del Fuego es censal y tiene peso 1. La suma efectiva de ponderadores de la muestra es 1.717,0 escuelas representadas. La tabla muestra simultáneamente la cobertura sin ponderar y ponderada; el selector cambia el modo de cálculo de las ocho distribuciones, que en ambos casos conservan la muestra completa e incluyen la categoría «Sin respuesta».</p>
+        <h3>Tratamiento de las respuestas</h3>
+        <p>La unidad de conteo es la posición muestral vinculada con una escuela mediante CUE en el procesamiento privado. Se conserva una respuesta por posición; los registros duplicados y las respuestas que no integran las 492 posiciones se controlan fuera de la visualización.</p>
+        <h3>Privacidad</h3>
+        <p id="privacyText">La versión pública no muestra nombres de escuelas, CUE, matrícula, archivos adjuntos ni comentarios abiertos. Los puntos conservan la localización exacta autorizada.</p>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <span>Asistencia técnica para la articulación y el fortalecimiento de Prácticas Profesionalizantes</span>
+    <div class="footer-logos" aria-label="Instituciones participantes">
+      <img src="../assets/img/LogoBID.png" alt="BID">
+      <img src="../assets/img/logoINET.png" alt="INET">
+      <img src="../assets/img/LOGOUNIPE.png" alt="UNIPE">
+    </div>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script type="module" src="js/main.js?v=20261117"></script>
+</body>
+</html>
